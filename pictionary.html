@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>캐치! 티니핑 도감</title>
+  <style>
+    /* 기본 초기화 및 파스텔 톤 색상 변수 */
+    :root {
+      --bg-main: #fff8fb;
+      --bg-header: linear-gradient(135deg, #ffd6e8 0%, #e7d8ff 50%, #d6f0ff 100%);
+      --card-bg: #ffffff;
+      --primary-pink: #ff6fa5;
+      --primary-pink-dark: #e05288;
+      --pastel-purple: #9b7ede;
+      --text-dark: #3d314a;
+      --text-muted: #7b6d8d;
+      --border-soft: #f3dce8;
+      --shadow-soft: 0 6px 18px rgba(255, 111, 165, 0.12);
+      --shadow-hover: 0 10px 24px rgba(155, 126, 222, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 스타일 */
+    .app-header {
+      background: var(--bg-header);
+      padding: 28px 16px 24px;
+      border-bottom: 2px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(255, 182, 213, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .app-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #4a2c5a;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
+    }
+
+    .app-subtitle {
+      font-size: 0.95rem;
+      color: #6b527c;
+      margin-bottom: 20px;
+    }
+
+    /* 1. 시즌 카테고리 버튼 영역 */
+    .season-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .season-btn {
+      appearance: none;
+      border: 2px solid rgba(255, 111, 165, 0.35);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-dark);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .season-btn:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: var(--primary-pink);
+    }
+
+    .season-btn.active {
+      background: var(--primary-pink);
+      color: #ffffff;
+      border-color: var(--primary-pink);
+      box-shadow: 0 4px 12px rgba(255, 111, 165, 0.4);
+    }
+
+    /* 6. 검색창 영역 */
+    .search-bar-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      padding: 8px 4px;
+      color: var(--text-dark);
+      background: transparent;
+    }
+
+    .count-badge {
+      background: #f5ecff;
+      color: var(--pastel-purple);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 메인 컨테이너 */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .season-info {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .season-title {
+      font-size: 1.35rem;
+      color: #4a2c5a;
+      font-weight: 800;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: #fff0f6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* 2. 카드 그리드 레이아웃 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 18px;
+    }
+
+    .ping-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ping-card:hover,
+    .ping-card:focus-visible {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary-pink);
+      outline: none;
+    }
+
+    .thumb-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 16px;
+      background: #fff5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+
+    .ping-card:hover .thumb-img {
+      transform: scale(1.06);
+    }
+
+    .ping-role-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffe8f2;
+      color: var(--primary-pink-dark);
+      margin-bottom: 6px;
+    }
+
+    .ping-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 2px dashed var(--border-soft);
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* 3. 상세 모달 스타일 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(52, 34, 68, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 28px;
+      padding: 24px 22px;
+      position: relative;
+      text-align: center;
+      border: 3px solid #ffd6e8;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #ffeaf3;
+      color: var(--primary-pink-dark);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--primary-pink);
+      color: #ffffff;
+    }
+
+    .modal-image-wrap {
+      width: 240px;
+      height: 240px;
+      margin: 8px auto 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fff6fa 0%, #f5eeff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid var(--border-soft);
+    }
+
+    .modal-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .modal-season-badge,
+    .modal-role-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin: 0 3px 10px;
+    }
+
+    .modal-season-badge {
+      background: #efe6ff;
+      color: #6b46c1;
+    }
+
+    .modal-role-badge {
+      background: #ffe4ef;
+      color: var(--primary-pink-dark);
+    }
+
+    .modal-name {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    .modal-source-wrap {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #faf6fc;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-source-wrap a {
+      color: var(--primary-pink-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .modal-source-wrap a:hover {
+      text-decoration: underline;
+    }
+
+    /* 이름표 생성기 연동 버튼 스타일 */
+    .btn-nametag-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #ff6fa5 0%, #ff4382 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 67, 130, 0.35);
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-nametag-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(255, 67, 130, 0.45);
+      background: linear-gradient(135deg, #ff5795 0%, #e82c6d 100%);
+    }
+
+    .btn-nametag-sub {
+      width: 100%;
+      background: #fdf2f8;
+      color: #b81d62;
+      border: 1.5px solid #ffadd2;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-nametag-sub:hover {
+      background: #ffe6f1;
+      border-color: #ff75a0;
+    }
+
+    /* 하단 푸터 */
+    .app-footer {
+      background: #fdf2f8;
+      border-top: 1px solid var(--border-soft);
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    .footer-sub {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    @media (max-width: 600px) {
+      .app-title {
+        font-size: 1.5rem;
+      }
+      .season-btn {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+      .card-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 12px;
+      }
+      .thumb-wrap {
+        width: 100px;
+        height: 100px;
+      }
+      .modal-image-wrap {
+        width: 200px;
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 헤더 영역 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="app-title">✨ 캐치! 티니핑 도감 ✨</h1>
+      <p class="app-subtitle">시즌 카테고리를 선택하고 귀여운 티니핑 친구들을 클릭해 보세요!</p>
+
+      <!-- 1. 시즌 카테고리 버튼 영역 -->
+      <nav id="season-nav" class="season-nav" aria-label="시즌 카테고리"></nav>
+
+      <!-- 6. 현재 시즌 내 이름 검색창 -->
+      <div class="search-bar-wrap">
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="현재 시즌 티니핑 이름 검색 (예: 하츄핑, 시러핑, 행운핑...)"
+          aria-label="티니핑 이름 검색"
+        />
+        <span id="count-badge" class="count-badge">0마리</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="main-container">
+    <section class="season-info">
+      <h2 id="current-season-title" class="season-title">시즌을 불러오는 중...</h2>
+      <span id="status-note" class="status-note">데이터 준비 중...</span>
+    </section>
+
+    <!-- 2. 티니핑 카드 그리드 영역 -->
+    <section id="card-grid" class="card-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- 3. 카드 클릭 시 표시되는 상세 모달 -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal-card">
+      <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="닫기">&times;</button>
+      <div class="modal-image-wrap">
+        <img id="modal-image" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span id="modal-season" class="modal-season-badge">시즌 정보</span>
+        <span id="modal-role" class="modal-role-badge">분류</span>
+        <h3 id="modal-name" class="modal-name">티니핑 이름</h3>
+
+        <!-- 이름표 생성기 연동 전송 버튼 -->
+        <div id="modal-nametag-actions" style="display:flex; flex-direction:column; gap:8px; margin: 12px 0 16px;">
+          <button type="button" id="modal-apply-nametag-btn" class="btn-nametag-primary">
+            🏷️ 현재 이름표에 적용 (사진 + 이름 + 분류)
+          </button>
+          <button type="button" id="modal-add-lib-btn" class="btn-nametag-sub">
+            📥 사진만 티니핑 목록에 추가
+          </button>
+        </div>
+
+        <div class="modal-source-wrap">
+          <a id="modal-source-link" href="#" target="_blank" rel="noopener noreferrer">위키 출처 문서 ↗</a>
+          <a id="modal-namu-link" href="#" target="_blank" rel="noopener noreferrer">나무위키 문서 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 저작권/윤리 안내 하단 푸터 -->
+  <footer class="app-footer">
+    <p>티니핑 캐릭터의 저작권은 SAMG Entertainment에 있습니다. 개인 학습용 프로젝트</p>
+    <p class="footer-sub">본 프로그램은 이미지를 직접 배포하지 않고 공개 출처 URL을 참조합니다.</p>
+  </footer>
+
+  <script>
+    /**
+     * [내장 데이터]
+     * data/tinyping.json 파일이 없거나 탐색기에서 바로 더블클릭(file://)으로 열었을 때도
+     * 멈추지 않고 100% 작동하도록 시즌1~시즌7 전체 캐릭터 데이터를 내장했습니다.
+     */
+    const RAW_SEASONS = [
+      {
+        seasonId: "season1",
+        seasonTitle: "시즌1 캐치! 티니핑",
+        year: 2020,
+        list: [
+          ["하츄핑", "로열 티니핑", "Heartsping"],
+          ["바로핑", "로열 티니핑", "Dadaping"],
+          ["아자핑", "로열 티니핑", "Gogoping"],
+          ["차차핑", "로열 티니핑", "Chachaping"],
+          ["라라핑", "로열 티니핑", "Lalaping"],
+          ["해핑", "로열 티니핑", "Happying"],
+          ["키키핑", "일반 티니핑", "Kikiping"],
+          ["아잉핑", "일반 티니핑", "Charmping"],
+          ["부끄핑", "일반 티니핑", "Shyping"],
+          ["부투핑", "일반 티니핑", "Dareping"],
+          ["깜빡핑", "일반 티니핑", "Blankping"],
+          ["띠용핑", "일반 티니핑", "Dreamping"],
+          ["주르핑", "일반 티니핑", "Weeping"],
+          ["차나핑", "일반 티니핑", "Moseyping"],
+          ["따라핑", "일반 티니핑", "Mimicping"],
+          ["나르핑", "일반 티니핑", "Narrping"],
+          ["무셔핑", "일반 티니핑", "Spookping"],
+          ["투투핑", "일반 티니핑", "Tutuping"],
+          ["차캐핑", "일반 티니핑", "Goodping"],
+          ["떠벌핑", "일반 티니핑", "Tweetping"],
+          ["다조핑", "일반 티니핑", "Allmineping"],
+          ["화나핑", "일반 티니핑", "Roarping"],
+          ["시러핑", "일반 티니핑", "Nonoping"],
+          ["바네핑", "일반 티니핑", "Luvping"],
+          ["덜덜핑", "일반 티니핑", "Coolping"],
+          ["그림핑", "일반 티니핑", "Artping"],
+          ["무거핑", "일반 티니핑", "Heavyping"],
+          ["꺼꿀핑", "일반 티니핑", "Oppoping"],
+          ["씽씽핑", "일반 티니핑", "Zipping"],
+          ["베베핑", "일반 티니핑", "Bebeping"],
+          ["코자핑", "일반 티니핑", "Sleeping"],
+          ["딱풀핑", "일반 티니핑", "Stickping"],
+          ["모야핑", "일반 티니핑", "Curieping"],
+          ["토이핑", "일반 티니핑", "Toyping"],
+          ["또까핑", "일반 티니핑", "Wannabeping"],
+          ["플라핑", "일반 티니핑", "Floraping"],
+          ["노라핑", "일반 티니핑", "Noraping"],
+          ["노리핑", "일반 티니핑", "Noriping"],
+          ["아휴핑", "일반 티니핑", "Sighping"],
+          ["똑똑핑", "일반 티니핑", "Shushping"],
+          ["꽁꽁핑", "일반 티니핑", "Freezeping"],
+          ["찌릿핑", "일반 티니핑", "Sparkping"],
+          ["홀로핑", "일반 티니핑", "Aloneping"],
+          ["악동핑", "빌런 티니핑", "Giggleping"],
+          ["앙대핑", "빌런 티니핑", "Egoping"]
+        ]
+      },
+      {
+        seasonId: "season2",
+        seasonTitle: "시즌2 반짝반짝 캐치! 티니핑",
+        year: 2021,
+        list: [
+          ["다이아 하츄핑", "로열 티니핑", "Heartsping"],
+          ["조아핑", "로열 티니핑", "Joahping"],
+          ["방글핑", "로열 티니핑", "Teeheeping"],
+          ["믿어핑", "로열 티니핑", "Trustping"],
+          ["까르핑", "보석 티니핑", "Tickleping"],
+          ["아야핑", "보석 티니핑", "Owwping"],
+          ["소원핑", "보석 티니핑", "Wishping"],
+          ["토닥핑", "보석 티니핑", "Patping"],
+          ["쪼꼼핑", "보석 티니핑", "Timidping"],
+          ["싹싹핑", "보석 티니핑", "Tidyping"],
+          ["맛나핑", "보석 티니핑", "Yummyping"],
+          ["포근핑", "보석 티니핑", "Cozyping"],
+          ["메모핑", "보석 티니핑", "Memoping"],
+          ["공쥬핑", "보석 티니핑", "Ladyping"],
+          ["짝짝핑", "보석 티니핑", "Buddyping"],
+          ["주네핑", "보석 티니핑", "Giftping"],
+          ["뚝딱핑", "보석 티니핑", "Sculptping"],
+          ["발레핑", "보석 티니핑", "Balletping"],
+          ["원더핑", "보석 티니핑", "Wonderping"],
+          ["가면핑", "빌런 티니핑", "Maskping"],
+          ["다해핑", "로열/빌런 티니핑", "Onlyping"]
+        ]
+      },
+      {
+        seasonId: "season3",
+        seasonTitle: "시즌3 알쏭달쏭 캐치! 티니핑",
+        year: 2022,
+        list: [
+          ["플로라 하츄핑", "로열 티니핑", "Heartsping"],
+          ["꾸래핑", "로열 티니핑", "Okeydokeyping"],
+          ["나나핑", "로열 티니핑", "Nanaping"],
+          ["솔찌핑", "로열 티니핑", "Trueping"],
+          ["행운핑", "레전드 티니핑", "Luckyping"],
+          ["빨리핑", "열쇠 티니핑", "Hurryping"],
+          ["얌얌핑", "열쇠 티니핑", "Yumyumping"],
+          ["뜨거핑", "열쇠 티니핑", "Hotping"],
+          ["삐뽀핑", "열쇠 티니핑", "Cureping"],
+          ["간호핑", "열쇠 티니핑", "Nursepings"],
+          ["힘내핑", "열쇠 티니핑", "Cheerupping"],
+          ["고쳐핑", "열쇠 티니핑", "Handyping"],
+          ["아라핑", "열쇠 티니핑", "Wizping"],
+          ["패션핑", "열쇠 티니핑", "Fashionping"],
+          ["꼼딱핑", "열쇠 티니핑", "Justiceping"],
+          ["퐁당핑", "열쇠 티니핑", "Splashping"],
+          ["파티핑", "열쇠 티니핑", "Partyping"],
+          ["꾸며핑", "열쇠 티니핑", "Styleping"],
+          ["삐짐핑", "열쇠 티니핑", "Huffyping"],
+          ["아아핑", "열쇠 티니핑", "Ariaping"],
+          ["빙글핑", "열쇠 티니핑", "Twirlping"]
+        ]
+      },
+      {
+        seasonId: "season4",
+        seasonTitle: "시즌4 새콤달콤 캐치! 티니핑",
+        year: 2023,
+        list: [
+          ["베리 하츄핑", "로열 티니핑", "Heartsping"],
+          ["샤샤핑", "로열 티니핑", "Shashaping"],
+          ["포실핑", "로열 티니핑", "Fluffyping"],
+          ["말랑핑", "로열 티니핑", "Jellyping"],
+          ["새콤핑", "레전드 티니핑", "Tangyping"],
+          ["달콤핑", "레전드 티니핑", "Sweetping"],
+          ["캔디핑", "디저트 티니핑", "Candyping"],
+          ["머랭핑", "디저트 티니핑", "Meringueping"],
+          ["샌드핑", "디저트 티니핑", "Sandping"],
+          ["또너핑", "디저트 티니핑", "Donutping"],
+          ["와플핑", "디저트 티니핑", "Waffleping"],
+          ["롤리핑", "디저트 티니핑", "Lolliping"],
+          ["마카핑", "디저트 티니핑", "Macaping"],
+          ["핫케핑", "디저트 티니핑", "Pancakeping"],
+          ["커핑", "디저트 티니핑", "Cupping"],
+          ["머핑", "디저트 티니핑", "Muffping"],
+          ["요거핑", "디저트 티니핑", "Yogurtping"],
+          ["눈꽃핑", "디저트 티니핑", "Iceflakeping"],
+          ["푸딩핑", "디저트 티니핑", "Puddingping"],
+          ["멜로핑", "디저트 티니핑", "Mallowping"],
+          ["쪼꼬핑", "디저트 티니핑", "Chocoping"],
+          ["뿌뿌핑", "빌런 티니핑", "Puffping"]
+        ]
+      },
+      {
+        seasonId: "season5",
+        seasonTitle: "시즌5 슈팅스타 캐치! 티니핑",
+        year: 2024,
+        list: [
+          ["스타 하츄핑", "로열 티니핑", "Heartsping"],
+          ["빛나핑", "로열 티니핑", "Shimmerping"],
+          ["초롱핑", "로열 티니핑", "Twinkleping"],
+          ["빤짝핑", "로열 티니핑", "Sparkleping"],
+          ["오로라핑", "레전드 티니핑", "Auroraping"],
+          ["왕자핑", "프린스 티니핑", "Princeping"],
+          ["깡총핑", "스타 티니핑", "Hopping"],
+          ["훌라핑", "스타 티니핑", "Hulaping"],
+          ["나눔핑", "스타 티니핑", "Giverping"],
+          ["딩동핑", "스타 티니핑", "Dingdongping"],
+          ["나그네핑", "스타 티니핑", "Petitping"],
+          ["고고핑", "스타 티니핑", "Dazzleping"],
+          ["뿌쵸핑", "스타 티니핑", "Stickerping"],
+          ["고마핑", "스타 티니핑", "Mightyping"],
+          ["아롱핑", "스타 티니핑", "Ellaping"],
+          ["다롱핑", "스타 티니핑", "Bellaping"],
+          ["뽀송핑", "스타 티니핑", "Snuggyping"],
+          ["유리핑", "스타 티니핑", "Lucyping"],
+          ["함께핑", "스타 티니핑", "Togetherping"],
+          ["댄스핑", "스타 티니핑", "Swayping"],
+          ["여우핑", "스타 티니핑", "Foxping"],
+          ["루루핑", "스타 티니핑", "Doremiping"],
+          ["몰래핑", "스타 티니핑", "Sneakyping"],
+          ["뽀뽀핑", "스타 티니핑", "Kissyping"]
+        ]
+      },
+      {
+        seasonId: "season6",
+        seasonTitle: "시즌6 프린세스 캐치! 티니핑",
+        year: 2025,
+        list: [
+          ["프린세스 하츄핑", "로열 티니핑", "Heartsping"],
+          ["사뿐핑", "로열 티니핑", "Graceping"],
+          ["아름핑", "로열 티니핑", "Claireping"],
+          ["뽀니핑", "로열 티니핑", "Bonnyping"],
+          ["다이아나핑", "레전드 티니핑", "Dianaping"],
+          ["이클립스핑", "레전드/빌런 티니핑", "Eclipseping"],
+          ["뽀득핑", "프린세스 티니핑", "Scrubping"],
+          ["차밍핑", "프린세스 티니핑", "Charmingping"],
+          ["나비핑", "프린세스 티니핑", "Flitterping"],
+          ["실크핑", "프린세스 티니핑", "Silkyping"],
+          ["샤를핑", "프린스 티니핑", "Charlesping"],
+          ["깨굴핑", "프린스 티니핑", "Frogping"],
+          ["젠틀핑", "프린스 티니핑", "Henryping"],
+          ["트롯핑", "프린스 티니핑", "Trotping"],
+          ["슈슈핑", "프린세스 티니핑", "Rellaping"],
+          ["스노우핑", "프린세스 티니핑", "Snowping"],
+          ["야옹핑", "프린세스 티니핑", "Kittyping"],
+          ["쿨쿨핑", "프린세스 티니핑", "Dozyping"],
+          ["이슬핑", "프린세스 티니핑", "Dewping"],
+          ["롱롱핑", "프린세스 티니핑", "Glossyping"],
+          ["큐핑", "프린세스 티니핑", "Cupidping"]
+        ]
+      },
+      {
+        seasonId: "season7",
+        seasonTitle: "시즌7 쥬얼스타 캐치! 티니핑",
+        year: 2026,
+        list: [
+          ["쥬얼스타 하츄핑", "로열 티니핑", "Heartsping"],
+          ["레몬핑", "로열 티니핑", "Lemonping"],
+          ["체리핑", "로열 티니핑", "Cherryping"],
+          ["라임핑", "로열 티니핑", "Limeping"],
+          ["뮤즈핑", "레전드 티니핑", "Museping"],
+          ["디바핑", "레전드 티니핑", "Divaping"],
+          ["쏭쏭핑", "스테이지 티니핑", "Cutieping"],
+          ["팡팡핑", "스테이지 티니핑", "Pop-popping"],
+          ["빠밤핑", "스테이지 티니핑", "Dun-dunping"],
+          ["앙앙핑", "스테이지 티니핑", "Wahwahping"],
+          ["잉잉핑", "스테이지 티니핑", "Whinyping"],
+          ["코디핑", "스테이지 티니핑", "Stylistping"],
+          ["시고르핑", "스테이지 티니핑", "Bowwowping"],
+          ["폴짝핑", "스테이지 티니핑", "Bouncyping"],
+          ["냐냥핑", "스테이지 티니핑", "Meowping"],
+          ["낭낭핑", "스테이지 티니핑", "Julietping"],
+          ["아서핑", "스테이지 티니핑", "Romeoping"],
+          ["아리아핑", "스테이지 티니핑", "Operaping"],
+          ["티키핑", "스테이지 티니핑", "Tikiping"],
+          ["타카핑", "스테이지 티니핑", "Takaping"],
+          ["마린핑", "콜라보 티니핑", "Marineping"],
+          ["비타핑", "콜라보 티니핑", "Vitaping"],
+          ["포포핑", "콜라보 티니핑", "Peachyping"],
+          ["불꽃핑", "콜라보 티니핑", "Blazeping"],
+          ["까밍핑", "콜라보 티니핑", "Kkamingping"]
+        ]
+      }
+    ];
+
+    // 내장 데이터를 JSON 스키마 형태로 변환
+    function buildFallbackData() {
+      return RAW_SEASONS.map((s) => ({
+        seasonId: s.seasonId,
+        seasonTitle: s.seasonTitle,
+        year: s.year,
+        characters: s.list.map(([name, role, wikiSlug]) => ({
+          name,
+          role,
+          wikiSlug,
+          imageUrl: "",
+          sourceUrl: `https://catchteenieping.fandom.com/wiki/${encodeURIComponent(wikiSlug)}`,
+          namuUrl: `https://namu.wiki/w/${encodeURIComponent(name.split(" ").pop())}`
+        }))
+      }));
+    }
+
+    // 전역 상태
+    let allSeasonsData = [];
+    let currentSeasonIndex = 0;
+    const wikiImageCache = {};
+
+    // DOM 요소 참조
+    const seasonNavEl = document.getElementById("season-nav");
+    const currentSeasonTitleEl = document.getElementById("current-season-title");
+    const statusNoteEl = document.getElementById("status-note");
+    const cardGridEl = document.getElementById("card-grid");
+    const searchInputEl = document.getElementById("search-input");
+    const countBadgeEl = document.getElementById("count-badge");
+
+    // 모달 DOM 요소 참조
+    const modalEl = document.getElementById("detail-modal");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+    const modalImageEl = document.getElementById("modal-image");
+    const modalSeasonEl = document.getElementById("modal-season");
+    const modalRoleEl = document.getElementById("modal-role");
+    const modalNameEl = document.getElementById("modal-name");
+    const modalSourceLinkEl = document.getElementById("modal-source-link");
+    const modalNamuLinkEl = document.getElementById("modal-namu-link");
+
+    /**
+     * 5. 이미지 로딩 실패 시 보여줄 귀여운 대체 이미지(SVG Data URI)
+     */
+    function createPlaceholderDataUri(name) {
+      const safeName = (name || "티니핑").replace(/[<>&"']/g, "");
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe4f0"/>
+              <stop offset="100%" stop-color="#e8dcff"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="240" rx="24" fill="url(#bgGrad)"/>
+          <path d="M120 152 C120 152 72 118 72 88 C72 68 88 56 104 56 C114 56 120 64 120 64 C120 64 126 56 136 56 C152 56 168 68 168 88 C168 118 120 152 120 152 Z"
+                fill="#ff7eb3" stroke="#ffffff" stroke-width="5"/>
+          <circle cx="104" cy="86" r="5" fill="#ffffff"/>
+          <circle cx="136" cy="86" r="5" fill="#ffffff"/>
+          <text x="120" y="186" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#4a2c5a">${safeName}</text>
+          <text x="120" y="210" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8b729f">클릭하여 상세 보기</text>
+        </svg>
+      `.trim();
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    /**
+     * 공개 위키(MediaWiki API, origin=* 허용)에서 현재 시즌 캐릭터들의 실제 이미지 URL을 자동으로 가져옵니다.
+     */
+    async function autoFetchWikiImagesForSeason(season) {
+      const fallbackMap = {};
+      RAW_SEASONS.forEach((s) => {
+        s.list.forEach(([korName, , slug]) => {
+          fallbackMap[korName] = slug;
+        });
+      });
+
+      // 아직 이미지가 없는 캐릭터들의 영문 위키 제목 수집
+      const targets = [];
+      season.characters.forEach((char) => {
+        if (!char.wikiSlug && fallbackMap[char.name]) {
+          char.wikiSlug = fallbackMap[char.name];
+        }
+        const slug = char.wikiSlug;
+        if (slug) {
+          if (Object.prototype.hasOwnProperty.call(wikiImageCache, slug)) {
+            if (wikiImageCache[slug]) {
+              char.imageUrl = wikiImageCache[slug];
+            }
+          } else if (!char.imageUrl) {
+            targets.push(slug);
+          }
+        }
+      });
+
+      if (targets.length === 0) return;
+
+      statusNoteEl.textContent = "위키에서 캐릭터 사진을 자동으로 불러오는 중...";
+
+      // MediaWiki API는 한 번에 최대 50개 제목 조회 가능
+      const uniqueSlugs = [...new Set(targets)];
+      const apiUrl =
+        "https://catchteenieping.fandom.com/api.php?action=query&prop=pageimages&pithumbsize=400&format=json&origin=*&titles=" +
+        encodeURIComponent(uniqueSlugs.join("|"));
+
+      try {
+        const resp = await fetch(apiUrl);
+        if (!resp.ok) throw new Error("Wiki API 응답 오류");
+        const data = await resp.json();
+        const pages = (data.query && data.query.pages) || {};
+
+        uniqueSlugs.forEach((slug) => {
+          if (!Object.prototype.hasOwnProperty.call(wikiImageCache, slug)) {
+            wikiImageCache[slug] = "";
+          }
+        });
+
+        Object.values(pages).forEach((page) => {
+          if (
+            page.title &&
+            page.thumbnail &&
+            page.thumbnail.source &&
+            !/no[_ ]?screenshot/i.test(page.thumbnail.source)
+          ) {
+            wikiImageCache[page.title] = page.thumbnail.source;
+          }
+        });
+
+        // 받아온 이미지 URL을 캐릭터 데이터 및 현재 화면의 <img> 태그에 즉시 반영
+        season.characters.forEach((char) => {
+          if (!char.imageUrl && char.wikiSlug && wikiImageCache[char.wikiSlug]) {
+            char.imageUrl = wikiImageCache[char.wikiSlug];
+          }
+        });
+
+        // 화면에 그려진 이미지 업데이트
+        const imgs = cardGridEl.querySelectorAll("img[data-char-name]");
+        imgs.forEach((imgEl) => {
+          const cName = imgEl.getAttribute("data-char-name");
+          const found = season.characters.find((c) => c.name === cName);
+          if (found && found.imageUrl) {
+            imgEl.src = found.imageUrl;
+          }
+        });
+
+        statusNoteEl.textContent = "사진 자동 로드 완료 ✨";
+      } catch (err) {
+        console.warn("실시간 위키 이미지 조회 실패 (대체 이미지 유지):", err);
+        statusNoteEl.textContent = "기본 일러스트 모드";
+      }
+    }
+
+    /**
+     * 초기 실행: data/tinyping.json 로드를 시도하고, 실패 시 내장 데이터로 즉시 구동
+     */
+    async function initApp() {
+      try {
+        const response = await fetch("./data/tinyping.json");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const jsonData = await response.json();
+        if (jsonData.seasons && jsonData.seasons.length > 0) {
+          allSeasonsData = jsonData.seasons;
+          statusNoteEl.textContent = "data/tinyping.json 로드됨";
+        } else {
+          throw new Error("비어 있는 JSON");
+        }
+      } catch (err) {
+        // 더블클릭(file://) 실행이거나 JSON 파일이 없을 때 내장 데이터 사용
+        allSeasonsData = buildFallbackData();
+        statusNoteEl.textContent = "내장 데이터로 실행 중";
+      }
+
+      renderSeasonButtons();
+      selectSeason(0);
+    }
+
+    /**
+     * 1. 상단 시즌 카테고리 버튼 렌더링
+     */
+    function renderSeasonButtons() {
+      seasonNavEl.innerHTML = "";
+      allSeasonsData.forEach((seasonObj, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "season-btn" + (index === currentSeasonIndex ? " active" : "");
+        btn.textContent = seasonObj.seasonTitle;
+        btn.addEventListener("click", () => selectSeason(index));
+        seasonNavEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * 시즌 선택 시 처리
+     */
+    function selectSeason(index) {
+      currentSeasonIndex = index;
+      const buttons = seasonNavEl.querySelectorAll(".season-btn");
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+
+      searchInputEl.value = "";
+      renderCharacterGrid();
+
+      // 선택한 시즌의 실제 이미지를 위키 API에서 비동기로 가져오기
+      autoFetchWikiImagesForSeason(allSeasonsData[currentSeasonIndex]);
+    }
+
+    /**
+     * 2 & 6. 카드 그리드 렌더링 및 현재 시즌 내 검색 필터링
+     */
+    function renderCharacterGrid() {
+      const currentSeason = allSeasonsData[currentSeasonIndex];
+      if (!currentSeason) return;
+
+      const query = searchInputEl.value.trim().toLowerCase();
+      currentSeasonTitleEl.textContent = `${currentSeason.seasonTitle} (${currentSeason.year}년 방영)`;
+
+      const filteredCharacters = currentSeason.characters.filter((char) =>
+        char.name.toLowerCase().includes(query)
+      );
+
+      countBadgeEl.textContent = `${filteredCharacters.length}마리`;
+      cardGridEl.innerHTML = "";
+
+      if (filteredCharacters.length === 0) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "empty-state";
+        emptyDiv.textContent = `"${searchInputEl.value}" 이름을 가진 티니핑을 현재 시즌에서 찾지 못했어요.`;
+        cardGridEl.appendChild(emptyDiv);
+        return;
+      }
+
+      filteredCharacters.forEach((char) => {
+        const card = document.createElement("article");
+        card.className = "ping-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `${char.name} 상세 보기`);
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "thumb-wrap";
+
+        const img = document.createElement("img");
+        img.className = "thumb-img";
+        img.alt = char.name;
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.setAttribute("data-char-name", char.name);
+
+        const placeholderUri = createPlaceholderDataUri(char.name);
+        img.src = char.imageUrl && char.imageUrl.trim() !== "" ? char.imageUrl : placeholderUri;
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = placeholderUri;
+        };
+
+        thumbWrap.appendChild(img);
+
+        const roleTag = document.createElement("span");
+        roleTag.className = "ping-role-tag";
+        roleTag.textContent = char.role || "일반 티니핑";
+
+        const nameHeading = document.createElement("h3");
+        nameHeading.className = "ping-name";
+        nameHeading.textContent = char.name;
+
+        card.appendChild(thumbWrap);
+        card.appendChild(roleTag);
+        card.appendChild(nameHeading);
+
+        card.addEventListener("click", () => openModal(char, currentSeason.seasonTitle));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal(char, currentSeason.seasonTitle);
+          }
+        });
+
+        cardGridEl.appendChild(card);
+      });
+    }
+
+    /**
+     * 3. 카드 클릭 시 상세 모달 표시
+     */
+    let currentSelectedChar = null;
+    let currentSelectedSeasonTitle = "";
+
+    function openModal(char, seasonTitle) {
+      currentSelectedChar = char;
+      currentSelectedSeasonTitle = seasonTitle;
+
+      const placeholderUri = createPlaceholderDataUri(char.name);
+
+      modalImageEl.alt = char.name;
+      modalImageEl.referrerPolicy = "no-referrer";
+      modalImageEl.src = char.imageUrl && char.imageUrl.trim() !== "" ? char.imageUrl : placeholderUri;
+      modalImageEl.onerror = () => {
+        modalImageEl.onerror = null;
+        modalImageEl.src = placeholderUri;
+      };
+
+      modalSeasonEl.textContent = seasonTitle;
+      modalRoleEl.textContent = char.role || "티니핑";
+      modalNameEl.textContent = char.name;
+
+      const wikiUrl =
+        char.sourceUrl ||
+        (char.wikiSlug ? `https://catchteenieping.fandom.com/wiki/${encodeURIComponent(char.wikiSlug)}` : "#");
+      const namuUrl =
+        char.namuUrl || `https://namu.wiki/w/${encodeURIComponent(char.name.split(" ").pop())}`;
+
+      modalSourceLinkEl.href = wikiUrl;
+      modalNamuLinkEl.href = namuUrl;
+
+      modalEl.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      modalEl.classList.add("hidden");
+    }
+
+    /**
+     * 이미지 URL을 캔버스를 거쳐 안전한 Base64 Data URL로 변환 (CORS 차단 시 SVG 대체)
+     */
+    function convertImageToDataUrl(imgUrl, fallbackDataUri) {
+      return new Promise((resolve) => {
+        if (!imgUrl || imgUrl.startsWith("data:")) return resolve(imgUrl || fallbackDataUri);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const cv = document.createElement("canvas");
+            cv.width = img.naturalWidth || img.width || 400;
+            cv.height = img.naturalHeight || img.height || 400;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const dataUrl = cv.toDataURL("image/png");
+            resolve(dataUrl);
+          } catch (_) {
+            // CORS 오염 방지: 안전한 SVG Data URI 사용
+            resolve(fallbackDataUri);
+          }
+        };
+        img.onerror = () => resolve(fallbackDataUri);
+        img.src = imgUrl;
+      });
+    }
+
+    /**
+     * 이름표 생성기(nametagMaker.html)로 티니핑 사진과 정보 전송 (postMessage)
+     */
+    async function sendToNametagMaker(char, seasonTitle, applyInfo = true) {
+      if (!char) return;
+      const btn = applyInfo
+        ? document.getElementById("modal-apply-nametag-btn")
+        : document.getElementById("modal-add-lib-btn");
+      const origText = btn.textContent;
+      btn.textContent = "⏳ 적용하는 중...";
+      btn.disabled = true;
+
+      try {
+        const fallbackUri = createPlaceholderDataUri(char.name);
+        const finalDataUrl = await convertImageToDataUrl(char.imageUrl, fallbackUri);
+
+        const payload = {
+          type: "TEENIEPING_SELECTED",
+          char: {
+            name: char.name,
+            role: char.role || "티니핑",
+            season: seasonTitle || "",
+            dataUrl: finalDataUrl
+          },
+          applyInfo
+        };
+
+        let sent = false;
+        // iframe으로 임베드된 경우 상위 창에 전송
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, "*");
+          sent = true;
+        }
+        // window.open으로 새 탭/창으로 열린 경우 부모 창에 전송
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(payload, "*");
+          sent = true;
+        }
+
+        if (sent) {
+          closeModal();
+        } else {
+          alert("이름표 생성기 창이 연결되어 있지 않습니다. 이름표 생성기(nametagMaker.html)의 티니핑 모드에서 도감을 열어주세요!");
+        }
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    // 이벤트 연결
+    searchInputEl.addEventListener("input", renderCharacterGrid);
+    modalCloseBtn.addEventListener("click", closeModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalEl.classList.contains("hidden")) closeModal();
+    });
+
+    document.getElementById("modal-apply-nametag-btn").addEventListener("click", () => {
+      sendToNametagMaker(currentSelectedChar, currentSelectedSeasonTitle, true);
+    });
+    document.getElementById("modal-add-lib-btn").addEventListener("click", () => {
+      sendToNametagMaker(currentSelectedChar, currentSelectedSeasonTitle, false);
+    });
+
+    // 프로그램 시작
+    initApp();
+  </script>
+</body>
+</html>
